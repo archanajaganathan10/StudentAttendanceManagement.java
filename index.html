@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Attendance Management System</title>
+
+<style>
+
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+}
+
+/* Header */
+header {
+    background: #243b64;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+/* Main Container */
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+/* Sections */
+section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ccc;
+}
+
+h2 {
+    color: #243b64;
+    margin-bottom: 20px;
+}
+
+/* Input Fields */
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Buttons */
+button {
+    background: #243b64;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px 0;
+}
+
+button:hover {
+    background: #4169a1;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #243b64;
+    color: white;
+}
+
+/* Report */
+.report {
+    background: #eef3fa;
+    padding: 20px;
+    line-height: 2;
+    border-radius: 8px;
+}
+
+.report h3 {
+    color: green;
+}
+
+/* Footer */
+footer {
+    background: #243b64;
+    color: white;
+    text-align: center;
+    padding: 18px;
+}
+
+/* Mobile Responsive */
+@media(max-width: 650px) {
+    .container {
+        width: 95%;
+    }
+
+    section {
+        padding: 15px;
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 550px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Attendance Management System</h1>
+    <p>Manage Student Attendance Easily</p>
+</header>
+
+<div class="container">
+
+    <!-- Add Student -->
+    <section>
+        <h2>Add Student Details</h2>
+
+        <form id="studentForm">
+
+            <input type="text" id="studentName"
+            placeholder="Enter Student Name" required>
+
+            <input type="text" id="registerNo"
+            placeholder="Enter Register Number" required>
+
+            <button type="submit">Add Student</button>
+
+        </form>
+    </section>
+
+    <!-- Mark Attendance -->
+    <section>
+        <h2>Mark Attendance</h2>
+
+        <label>Select Student</label>
+
+        <select id="studentSelect">
+            <option value="">Select Student</option>
+        </select>
+
+        <label>Select Attendance</label>
+
+        <select id="attendanceStatus">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+        </select>
+
+        <button onclick="markAttendance()">
+            Submit Attendance
+        </button>
+
+    </section>
+
+    <!-- Attendance Records -->
+    <section>
+        <h2>Student Attendance Records</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Register No</th>
+                    <th>Student Name</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentRecords">
+            </tbody>
+
+        </table>
+    </section>
+
+    <!-- Attendance Report -->
+    <section>
+        <h2>Attendance Report</h2>
+
+        <div class="report">
+
+            <p>Total Students:
+            <span id="totalStudents">0</span></p>
+
+            <p>Total Sessions:
+            <span id="totalSessions">0</span></p>
+
+            <p>Present Entries:
+            <span id="totalPresent">0</span></p>
+
+            <p>Absent Entries:
+            <span id="totalAbsent">0</span></p>
+
+            <h3>Overall Attendance:
+            <span id="overallPercentage">0%</span></h3>
+
+        </div>
+
+        <button onclick="downloadReport()">
+            Download Report
+        </button>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>Student Attendance Management System</p>
+</footer>
+
+<script>
+
+// Student Array
+let students = [];
+let totalSessions = 0;
+
+// Add Student
+document.getElementById("studentForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let name = document.getElementById("studentName").value.trim();
+    let register = document.getElementById("registerNo").value.trim();
+
+    if (students.some(s => s.register === register)) {
+        alert("Register number already exists!");
+        return;
+    }
+
+    let student = {
+        name: name,
+        register: register,
+        present: 0,
+        absent: 0
+    };
+
+    students.push(student);
+
+    this.reset();
+
+    updateStudentList();
+    displayRecords();
+
+    alert("Student added successfully!");
+
+});
+
+// Update Student List
+function updateStudentList() {
+
+    let select = document.getElementById("studentSelect");
+
+    select.innerHTML = '<option value="">Select Student</option>';
+
+    students.forEach((student, index) => {
+
+        let option = document.createElement("option");
+
+        option.value = index;
+        option.textContent = student.name + " - " + student.register;
+
+        select.appendChild(option);
+
+    });
+}
+
+// Mark Attendance
+function markAttendance() {
+
+    let index = document.getElementById("studentSelect").value;
+
+    let status = document.getElementById("attendanceStatus").value;
+
+    if (index === "") {
+        alert("Please select a student!");
+        return;
+    }
+
+    let student = students[index];
+
+    if (status === "Present") {
+        student.present++;
+    } else {
+        student.absent++;
+    }
+
+    totalSessions++;
+
+    displayRecords();
+
+    alert("Attendance marked successfully!");
+
+}
+
+// Display Records
+function displayRecords() {
+
+    let table = document.getElementById("studentRecords");
+
+    table.innerHTML = "";
+
+    let totalPresent = 0;
+    let totalAbsent = 0;
+
+    students.forEach(student => {
+
+        let total = student.present + student.absent;
+
+        let percentage = total === 0
+        ? 0
+        : (student.present / total) * 100;
+
+        totalPresent += student.present;
+        totalAbsent += student.absent;
+
+        let row = table.insertRow();
+
+        row.innerHTML = `
+            <td>${student.register}</td>
+            <td>${student.name}</td>
+            <td>${student.present}</td>
+            <td>${student.absent}</td>
+            <td>${percentage.toFixed(2)}%</td>
+        `;
+
+    });
+
+    let overall = totalPresent + totalAbsent === 0
+    ? 0
+    : (totalPresent / (totalPresent + totalAbsent)) * 100;
+
+    document.getElementById("totalStudents").textContent =
+    students.length;
+
+    document.getElementById("totalSessions").textContent =
+    totalSessions;
+
+    document.getElementById("totalPresent").textContent =
+    totalPresent;
+
+    document.getElementById("totalAbsent").textContent =
+    totalAbsent;
+
+    document.getElementById("overallPercentage").textContent =
+    overall.toFixed(2) + "%";
+
+}
+
+// Download Report
+function downloadReport() {
+
+    let report = "STUDENT ATTENDANCE REPORT\n\n";
+
+    report += "Register No,Student Name,Present,Absent,Percentage\n";
+
+    students.forEach(student => {
+
+        let total = student.present + student.absent;
+
+        let percentage = total === 0
+        ? 0
+        : (student.present / total) * 100;
+
+        report += `${student.register},${student.name},${student.present},${student.absent},${percentage.toFixed(2)}%\n`;
+
+    });
+
+    let file = new Blob([report], {type: "text/csv"});
+
+    let link = document.createElement("a");
+
+    link.href = URL.createObjectURL(file);
+    link.download = "Attendance_Report.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+
+}
+
+</script>
+
+</body>
+</html>
